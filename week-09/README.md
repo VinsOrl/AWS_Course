@@ -1,8 +1,6 @@
 # Week 10 — Flask behind a load balancer, then IAM, AWS CLI and boto3
 
-> **Week of Nov 10, 2026** (Week 1 = Sep 8, so Nov 10 is Week 10; Week 9 was the test-week demo build).
-> **Status:** Parts A–C (Flask + ALB) are the saved class steps; Parts D–E (IAM, CLI, boto3) include explanations. Anything marked *(check)* could not be confirmed from the screenshots.
-> Class setup: the professor's own region (us-east-2) and the default/class VPC (`172.31.x.x`), not `myvpc`.
+> **Week of Nov 10, 2026** 
 
 ## 0. The whiteboard
 ![Whiteboard: LB, health check, EC2 with python flask 5000](images/w10-whiteboard.png)
