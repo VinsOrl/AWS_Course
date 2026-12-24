@@ -1,0 +1,7 @@
+# private keys and certificates
+*.pem
+ubuntu@*
+# raw class files / screenshots with real IPs
+*.zip
+*.mp4
+1ac1d216-6c79-4ff6-9601-400ec1682683.jpeg

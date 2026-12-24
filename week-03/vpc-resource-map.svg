@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 520" width="2880" height="3120">
+<defs>
+  <marker id="aE" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.2" markerHeight="6.2" markerUnits="userSpaceOnUse" orient="auto">
+    <path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#3B4552"/></marker>
+  <marker id="aS" viewBox="0 0 10 10" refX="1.4" refY="5" markerWidth="6.2" markerHeight="6.2" markerUnits="userSpaceOnUse" orient="auto">
+    <path d="M9.4,0.8 L0.8,5 L9.4,9.2 Z" fill="#3B4552"/></marker>
+  <linearGradient id="orangeGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#F89A4B"/><stop offset="1" stop-color="#E56A12"/></linearGradient>
+  <linearGradient id="blueGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#6FB1E3"/><stop offset="1" stop-color="#3C7FBF"/></linearGradient>
+  <linearGradient id="darkGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#6A727D"/><stop offset="1" stop-color="#3A414B"/></linearGradient>
+  <linearGradient id="routerGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#8A97A6"/><stop offset="1" stop-color="#55626F"/></linearGradient>
+</defs>
+<rect width="480" height="520" fill="#fff"/>
+<g transform="translate(10 10)">
+<rect x="14" y="40" width="432" height="448" rx="16" fill="none" stroke="#232F3E" stroke-width="1.3"/>
+<path d="M44,50 a10,10 0 0 1 10,-10 h42 a10,10 0 0 1 10,10 v2 h-62 z" fill="none"/>
+<rect x="44" y="30" width="62" height="22" rx="9" fill="url(#orangeGrad)"/>
+<text x="75" y="45.4" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle" fill="#fff">VPC</text>
+<circle cx="172" cy="43" r="22" fill="url(#blueGrad)"/>
+<g transform="translate(172 43)" fill="#fff"><rect x="-12" y="0.5" width="24" height="8" rx="4"/><circle cx="-5" cy="0" r="6"/><circle cx="2.5" cy="-3.5" r="8"/><circle cx="9" cy="1.5" r="5"/></g>
+<text x="172" y="11" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="10" font-weight="400" text-anchor="middle" fill="#232F3E">Internet gateway</text>
+<circle cx="284" cy="43" r="22" fill="url(#darkGrad)"/>
+<g transform="translate(284 42) scale(1.45)"><path d="M-3.6,-1 V-4 a3.6,3.6 0 0 1 7.2,0 V-1" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/><rect x="-6" y="-1.5" width="12" height="9.5" rx="1.8" fill="#fff"/><circle cx="0" cy="2.7" r="1.3" fill="#fff"/><rect x="-0.55" y="3" width="1.1" height="2.6" rx="0.5" fill="#fff"/></g>
+<g transform="translate(284 42) scale(1.45)"><circle cx="0" cy="2.7" r="1.3" fill="#3F4650"/><rect x="-0.55" y="3" width="1.1" height="2.6" rx="0.5" fill="#3F4650"/></g>
+<text x="284" y="11" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="10" font-weight="400" text-anchor="middle" fill="#232F3E">Virtual private gateway</text>
+<path d="M172.00,70.00 L172.00,98.00" fill="none" stroke="#3B4552" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M172.00,65.00 L174.90,71.00 L169.10,71.00 Z" fill="#3B4552"/>
+<path d="M284.00,70.00 L284.00,98.00" fill="none" stroke="#3B4552" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M284.00,65.00 L286.90,71.00 L281.10,71.00 Z" fill="#3B4552"/>
+<circle cx="172" cy="98" r="2" fill="#3B4552"/><circle cx="284" cy="98" r="2" fill="#3B4552"/>
+<path d="M212.00,98.00 L137.00,98.00 L137.00,107.00" fill="none" stroke="#3B4552" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M217.00,98.00 L211.00,100.90 L211.00,95.10 Z" fill="#3B4552"/>
+<path d="M137.00,112.00 L134.10,106.00 L139.90,106.00 Z" fill="#3B4552"/>
+<path d="M260.00,98.00 L323.00,98.00 L323.00,107.00" fill="none" stroke="#3B4552" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M255.00,98.00 L261.00,95.10 L261.00,100.90 Z" fill="#3B4552"/>
+<path d="M323.00,112.00 L320.10,106.00 L325.90,106.00 Z" fill="#3B4552"/>
+<circle cx="236" cy="98" r="19" fill="url(#routerGrad)"/>
+<g transform="translate(236 98)" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M-11,0 H11 M-11,0 l4,-3.6 M-11,0 l4,3.6 M11,0 l-4,-3.6 M11,0 l-4,3.6"/><path d="M0,-11 V11 M0,-11 l-3.6,4 M0,-11 l3.6,4 M0,11 l-3.6,-4 M0,11 l3.6,-4"/></g>
+<text x="236" y="129" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="middle" fill="#232F3E">Router</text>
+<rect x="121.0" y="112" width="32" height="34" rx="2.5" fill="#E5732A"/>
+<rect x="123.5" y="115" width="27" height="9" rx="1.2" fill="#F6A25F"/>
+<text x="137" y="121.9" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="5.2" font-weight="500" text-anchor="middle" fill="#fff">172.16.0.0</text>
+<rect x="123.5" y="125.2" width="27" height="9" rx="1.2" fill="#F9BE8A"/>
+<text x="137" y="132.1" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="5.2" font-weight="500" text-anchor="middle" fill="#fff">172.16.1.0</text>
+<rect x="123.5" y="135.4" width="27" height="9" rx="1.2" fill="#F6A25F"/>
+<text x="137" y="142.3" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="5.2" font-weight="500" text-anchor="middle" fill="#fff">172.16.2.0</text>
+<text x="112" y="131.5" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="end" fill="#232F3E">Route table</text>
+<rect x="307.0" y="112" width="32" height="34" rx="2.5" fill="#E5732A"/>
+<rect x="309.5" y="115" width="27" height="9" rx="1.2" fill="#F6A25F"/>
+<text x="323" y="121.9" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="5.2" font-weight="500" text-anchor="middle" fill="#fff">172.16.0.0</text>
+<rect x="309.5" y="125.2" width="27" height="9" rx="1.2" fill="#F9BE8A"/>
+<text x="323" y="132.1" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="5.2" font-weight="500" text-anchor="middle" fill="#fff">172.16.1.0</text>
+<rect x="309.5" y="135.4" width="27" height="9" rx="1.2" fill="#F6A25F"/>
+<text x="323" y="142.3" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="5.2" font-weight="500" text-anchor="middle" fill="#fff">172.16.2.0</text>
+<text x="344" y="131.5" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="10.5" font-weight="400" text-anchor="start" fill="#232F3E">Route table</text>
+<path d="M137.00,151.00 L137.00,168.00" fill="none" stroke="#3B4552" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M137.00,146.00 L139.90,152.00 L134.10,152.00 Z" fill="#3B4552"/>
+<path d="M137.00,173.00 L134.10,167.00 L139.90,167.00 Z" fill="#3B4552"/>
+<path d="M323.00,151.00 L323.00,168.00" fill="none" stroke="#3B4552" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M323.00,146.00 L325.90,152.00 L320.10,152.00 Z" fill="#3B4552"/>
+<path d="M323.00,173.00 L320.10,167.00 L325.90,167.00 Z" fill="#3B4552"/>
+<rect x="72" y="173" width="130" height="34" rx="14" fill="#CFEDF2" stroke="#4FA9BA" stroke-width="1.1"/>
+<text x="137.0" y="187.2" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#232F3E">Network ACL</text>
+<text x="137.0" y="199.4" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#232F3E">(subnet 1)</text>
+<rect x="258" y="173" width="130" height="34" rx="14" fill="#CFEDF2" stroke="#4FA9BA" stroke-width="1.1"/>
+<text x="323.0" y="187.2" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#232F3E">Network ACL</text>
+<text x="323.0" y="199.4" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#232F3E">(subnet 2)</text>
+<rect x="46" y="233" width="174" height="187" rx="14" fill="none" stroke="#232F3E" stroke-width="1.3"/>
+<rect x="240" y="233" width="174" height="187" rx="14" fill="none" stroke="#232F3E" stroke-width="1.3"/>
+<path d="M137.00,212.00 L137.00,248.00" fill="none" stroke="#3B4552" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M137.00,207.00 L139.90,213.00 L134.10,213.00 Z" fill="#3B4552"/>
+<path d="M137.00,253.00 L134.10,247.00 L139.90,247.00 Z" fill="#3B4552"/>
+<path d="M290.00,212.00 L290.00,248.00" fill="none" stroke="#3B4552" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M290.00,207.00 L292.90,213.00 L287.10,213.00 Z" fill="#3B4552"/>
+<path d="M290.00,253.00 L287.10,247.00 L292.90,247.00 Z" fill="#3B4552"/>
+<path d="M356.00,212.00 L356.00,248.00" fill="none" stroke="#3B4552" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M356.00,207.00 L358.90,213.00 L353.10,213.00 Z" fill="#3B4552"/>
+<path d="M356.00,253.00 L353.10,247.00 L358.90,247.00 Z" fill="#3B4552"/>
+<rect x="80" y="253" width="112" height="46" rx="8" fill="#E9EAEC" stroke="#5B6470" stroke-width="1.1"/>
+<text x="136.0" y="279.7" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#232F3E">Security group</text>
+<g transform="translate(99 247.5) scale(0.82)"><path d="M-3.6,-1 V-4 a3.6,3.6 0 0 1 7.2,0 V-1" fill="none" stroke="#4A5360" stroke-width="1.9" stroke-linecap="round"/><rect x="-6" y="-1.5" width="12" height="9.5" rx="1.8" fill="#4A5360"/><circle cx="0" cy="2.7" r="1.3" fill="#fff"/><rect x="-0.55" y="3" width="1.1" height="2.6" rx="0.5" fill="#fff"/></g>
+<path d="M97.00,304.00 L97.00,315.00" fill="none" stroke="#3B4552" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M97.00,299.00 L99.90,305.00 L94.10,305.00 Z" fill="#3B4552"/>
+<path d="M97.00,320.00 L94.10,314.00 L99.90,314.00 Z" fill="#3B4552"/>
+<path d="M167.00,304.00 L167.00,315.00" fill="none" stroke="#3B4552" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M167.00,299.00 L169.90,305.00 L164.10,305.00 Z" fill="#3B4552"/>
+<path d="M167.00,320.00 L164.10,314.00 L169.90,314.00 Z" fill="#3B4552"/>
+<rect x="82" y="320" width="30" height="30" rx="3" fill="url(#orangeGrad)"/>
+<rect x="90.1" y="328.1" width="13.8" height="13.8" rx="1.2" fill="none" stroke="#fff" stroke-width="1.5"/>
+<rect x="93.964" y="331.964" width="6.072" height="6.072" fill="#fff" opacity="0.85"/>
+<line x1="93.964" y1="323.2" x2="93.964" y2="328.1" stroke="#fff" stroke-width="1.3"/>
+<line x1="93.964" y1="341.9" x2="93.964" y2="346.8" stroke="#fff" stroke-width="1.3"/>
+<line x1="85.2" y1="331.964" x2="90.1" y2="331.964" stroke="#fff" stroke-width="1.3"/>
+<line x1="103.9" y1="331.964" x2="108.8" y2="331.964" stroke="#fff" stroke-width="1.3"/>
+<line x1="100.036" y1="323.2" x2="100.036" y2="328.1" stroke="#fff" stroke-width="1.3"/>
+<line x1="100.036" y1="341.9" x2="100.036" y2="346.8" stroke="#fff" stroke-width="1.3"/>
+<line x1="85.2" y1="338.036" x2="90.1" y2="338.036" stroke="#fff" stroke-width="1.3"/>
+<line x1="103.9" y1="338.036" x2="108.8" y2="338.036" stroke="#fff" stroke-width="1.3"/>
+<rect x="152" y="320" width="30" height="30" rx="3" fill="url(#orangeGrad)"/>
+<rect x="160.1" y="328.1" width="13.8" height="13.8" rx="1.2" fill="none" stroke="#fff" stroke-width="1.5"/>
+<rect x="163.964" y="331.964" width="6.072" height="6.072" fill="#fff" opacity="0.85"/>
+<line x1="163.964" y1="323.2" x2="163.964" y2="328.1" stroke="#fff" stroke-width="1.3"/>
+<line x1="163.964" y1="341.9" x2="163.964" y2="346.8" stroke="#fff" stroke-width="1.3"/>
+<line x1="155.2" y1="331.964" x2="160.1" y2="331.964" stroke="#fff" stroke-width="1.3"/>
+<line x1="173.9" y1="331.964" x2="178.8" y2="331.964" stroke="#fff" stroke-width="1.3"/>
+<line x1="170.036" y1="323.2" x2="170.036" y2="328.1" stroke="#fff" stroke-width="1.3"/>
+<line x1="170.036" y1="341.9" x2="170.036" y2="346.8" stroke="#fff" stroke-width="1.3"/>
+<line x1="155.2" y1="338.036" x2="160.1" y2="338.036" stroke="#fff" stroke-width="1.3"/>
+<line x1="173.9" y1="338.036" x2="178.8" y2="338.036" stroke="#fff" stroke-width="1.3"/>
+<text x="97" y="366" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="10" font-weight="400" text-anchor="middle" fill="#232F3E">Instance</text>
+<text x="167" y="366" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="10" font-weight="400" text-anchor="middle" fill="#232F3E">Instance</text>
+<text x="133" y="392" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" fill="#232F3E">Subnet 1</text>
+<text x="133" y="404" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="10" font-weight="400" text-anchor="middle" fill="#232F3E">10.0.0.0/24 (IPv4)</text>
+<text x="133" y="415.5" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="10" font-weight="400" text-anchor="middle" fill="#232F3E">2001:db8:1234:1a00::/64 (IPv6)</text>
+<rect x="260" y="253" width="52" height="46" rx="8" fill="#E9EAEC" stroke="#5B6470" stroke-width="1.1"/>
+<text x="286.0" y="273.5" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#232F3E">Security</text>
+<text x="286.0" y="285.9" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#232F3E">group</text>
+<g transform="translate(272 247.5) scale(0.82)"><path d="M-3.6,-1 V-4 a3.6,3.6 0 0 1 7.2,0 V-1" fill="none" stroke="#4A5360" stroke-width="1.9" stroke-linecap="round"/><rect x="-6" y="-1.5" width="12" height="9.5" rx="1.8" fill="#4A5360"/><circle cx="0" cy="2.7" r="1.3" fill="#fff"/><rect x="-0.55" y="3" width="1.1" height="2.6" rx="0.5" fill="#fff"/></g>
+<rect x="334" y="253" width="52" height="46" rx="8" fill="#E9EAEC" stroke="#5B6470" stroke-width="1.1"/>
+<text x="360.0" y="273.5" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#232F3E">Security</text>
+<text x="360.0" y="285.9" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="11" font-weight="400" text-anchor="middle" fill="#232F3E">group</text>
+<g transform="translate(346 247.5) scale(0.82)"><path d="M-3.6,-1 V-4 a3.6,3.6 0 0 1 7.2,0 V-1" fill="none" stroke="#4A5360" stroke-width="1.9" stroke-linecap="round"/><rect x="-6" y="-1.5" width="12" height="9.5" rx="1.8" fill="#4A5360"/><circle cx="0" cy="2.7" r="1.3" fill="#fff"/><rect x="-0.55" y="3" width="1.1" height="2.6" rx="0.5" fill="#fff"/></g>
+<path d="M290.00,304.00 L290.00,315.00" fill="none" stroke="#3B4552" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M290.00,299.00 L292.90,305.00 L287.10,305.00 Z" fill="#3B4552"/>
+<path d="M290.00,320.00 L287.10,314.00 L292.90,314.00 Z" fill="#3B4552"/>
+<path d="M360.00,304.00 L360.00,315.00" fill="none" stroke="#3B4552" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M360.00,299.00 L362.90,305.00 L357.10,305.00 Z" fill="#3B4552"/>
+<path d="M360.00,320.00 L357.10,314.00 L362.90,314.00 Z" fill="#3B4552"/>
+<rect x="275" y="320" width="30" height="30" rx="3" fill="url(#orangeGrad)"/>
+<rect x="283.1" y="328.1" width="13.8" height="13.8" rx="1.2" fill="none" stroke="#fff" stroke-width="1.5"/>
+<rect x="286.964" y="331.964" width="6.072" height="6.072" fill="#fff" opacity="0.85"/>
+<line x1="286.964" y1="323.2" x2="286.964" y2="328.1" stroke="#fff" stroke-width="1.3"/>
+<line x1="286.964" y1="341.9" x2="286.964" y2="346.8" stroke="#fff" stroke-width="1.3"/>
+<line x1="278.2" y1="331.964" x2="283.1" y2="331.964" stroke="#fff" stroke-width="1.3"/>
+<line x1="296.9" y1="331.964" x2="301.8" y2="331.964" stroke="#fff" stroke-width="1.3"/>
+<line x1="293.036" y1="323.2" x2="293.036" y2="328.1" stroke="#fff" stroke-width="1.3"/>
+<line x1="293.036" y1="341.9" x2="293.036" y2="346.8" stroke="#fff" stroke-width="1.3"/>
+<line x1="278.2" y1="338.036" x2="283.1" y2="338.036" stroke="#fff" stroke-width="1.3"/>
+<line x1="296.9" y1="338.036" x2="301.8" y2="338.036" stroke="#fff" stroke-width="1.3"/>
+<rect x="345" y="320" width="30" height="30" rx="3" fill="url(#orangeGrad)"/>
+<rect x="353.1" y="328.1" width="13.8" height="13.8" rx="1.2" fill="none" stroke="#fff" stroke-width="1.5"/>
+<rect x="356.964" y="331.964" width="6.072" height="6.072" fill="#fff" opacity="0.85"/>
+<line x1="356.964" y1="323.2" x2="356.964" y2="328.1" stroke="#fff" stroke-width="1.3"/>
+<line x1="356.964" y1="341.9" x2="356.964" y2="346.8" stroke="#fff" stroke-width="1.3"/>
+<line x1="348.2" y1="331.964" x2="353.1" y2="331.964" stroke="#fff" stroke-width="1.3"/>
+<line x1="366.9" y1="331.964" x2="371.8" y2="331.964" stroke="#fff" stroke-width="1.3"/>
+<line x1="363.036" y1="323.2" x2="363.036" y2="328.1" stroke="#fff" stroke-width="1.3"/>
+<line x1="363.036" y1="341.9" x2="363.036" y2="346.8" stroke="#fff" stroke-width="1.3"/>
+<line x1="348.2" y1="338.036" x2="353.1" y2="338.036" stroke="#fff" stroke-width="1.3"/>
+<line x1="366.9" y1="338.036" x2="371.8" y2="338.036" stroke="#fff" stroke-width="1.3"/>
+<text x="290" y="366" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="10" font-weight="400" text-anchor="middle" fill="#232F3E">Instance</text>
+<text x="360" y="366" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="10" font-weight="400" text-anchor="middle" fill="#232F3E">Instance</text>
+<text x="327" y="392" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" fill="#232F3E">Subnet 2</text>
+<text x="327" y="404" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="10" font-weight="400" text-anchor="middle" fill="#232F3E">10.0.1.0/24 (IPv4)</text>
+<text x="327" y="415.5" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="10" font-weight="400" text-anchor="middle" fill="#232F3E">2001:db8:1234:1a02::/64 (IPv6)</text>
+<text x="230" y="446" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle" fill="#232F3E">VPC</text>
+<text x="230" y="458" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="10" font-weight="400" text-anchor="middle" fill="#232F3E">10.0.0.0/16 (IPv4)</text>
+<text x="230" y="470" font-family="Inter, 'DejaVu Sans', Arial, sans-serif" font-size="10" font-weight="400" text-anchor="middle" fill="#232F3E">2001:db8:1234:1a00::/56 (IPv6)</text>
+</g>
+</svg>
