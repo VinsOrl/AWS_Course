@@ -52,47 +52,47 @@ Short definitions in plain language. Week number = where it first appears.
 | Listener | Load balancer rule: port/protocol → target group | 8 |
 | Stickiness | Same client goes to the same target for a time (cookie) | 8 |
 | HTTPS / certificate | Encrypted web traffic using a certificate for a domain | 8 |
-| Flask | Small Python web framework; the dev server listens on a port (5000 in class) | 10 |
-| `uv` | Fast Python tool to create projects and virtual environments and install packages | 10 |
-| Virtual environment (`.venv`) | Isolated folder of Python packages for one project; `source .venv/bin/activate` turns it on | 10 |
-| Health check settings | Healthy/unhealthy threshold = how many passes/fails flip a target; timeout and interval control the check | 10 |
-| IAM | Identity and Access Management: controls who you are (authentication) and what you may do (authorization); free and global | 10 |
-| IAM user / group / role | User = one person or program; group = users sharing permissions; role = permissions a service can assume | 10 |
-| Policy / AdministratorAccess | JSON of Effect/Action/Resource; AdministratorAccess allows everything | 10 |
-| Least privilege | Give only the permissions that are needed | 10 |
-| Access key | Access key ID + secret access key (secret shown once); lets the CLI/SDK call AWS; never share or commit | 10 |
-| AWS CLI / `aws configure` | Command-line tool for the AWS API; `aws configure` saves keys and region in `~/.aws/` | 10 |
-| boto3 (SDK) | AWS library for Python; reads the same `~/.aws/credentials` | 10 |
-| PATH | List of folders the shell searches for commands; fixes "command not found" | 10 |
-| LINE Messaging API channel | The bot's account in LINE Developers; gives a channel secret (checks signatures) and a channel access token (lets you reply) | 12 |
-| Webhook | A URL the platform calls (HTTP POST) when something happens, e.g. a user messages the bot | 12 |
-| ngrok | Gives your local port (e.g. 5000) a temporary public HTTPS URL, so LINE can reach a laptop | 11 |
-| AWS Lambda | Function as a Service: upload code, AWS runs it on each event; pay per call, no server to manage | 11 |
-| Lambda layer | A zip of libraries (top folder `python/`) that functions can share | 11 |
-| API Gateway (HTTP API) | Gives a Lambda function a public HTTPS URL (trigger) | 11 |
-| CloudWatch Logs | Where Lambda's `print`/errors go; first place to look when it fails | 11 |
-| Elastic Beanstalk | PaaS: upload the app, AWS builds EC2/load balancer/scaling for you | 11 |
-| Cloudflare Origin Certificate | Free cert (up to 15 years) trusted only by Cloudflare; encrypts Cloudflare ↔ your server | 13 |
-| S3 object / key | A file in S3 / its full name incl. "folders" (prefixes); S3 is flat | 13 |
-| Pre-signed URL | Temporary link that lets someone download a private object | 13 |
-| S3 versioning | Keeps old versions when you overwrite/delete; needed for replication | 13 |
-| S3 replication | Copies new objects to another bucket automatically (needs an IAM role) | 13 |
-| Lifecycle rule | Moves objects to cheaper storage classes or deletes them after N days | 13 |
-| SSL mode Flexible | Browser↔Cloudflare HTTPS, Cloudflare↔origin HTTP (used for S3 website endpoints) | 14 |
-| Cloudflare security rule | WAF-style rule on proxied traffic: match (country, IP, path…) → Block/Challenge | 14 |
-| Turnstile | Cloudflare's CAPTCHA replacement; site key in the page, secret key on the server | 14 |
-| Origin (web) | Protocol + host + port; different origin = cross-origin | 14 |
-| CORS | Rules on the resource owner saying which other origins may read it | 14 |
-| App password | 16-letter Google password for one program (e.g. SMTP); needs 2-Step Verification | 14 |
-| DDNS | Script updates a DNS record when the server's public IP changes | 15 |
-| cron / crontab | Linux scheduler; `*/10 * * * *` = every 10 minutes | 15 |
-| Spot instance | Spare EC2 capacity, much cheaper, but AWS can take it back | 15 |
-| ECR | AWS's private Docker image registry | 15 |
-| ECS Express Mode | Runs a container image as a web service with a URL in a few clicks | 15 |
-| Cloudflare Tunnel | `cloudflared` opens an outbound tunnel so a server with no public IP/port can be reached | 15 |
-| Terraform / IaC | Infrastructure as Code: describe cloud resources in `.tf` files; Terraform creates, changes and deletes them | 16 |
-| Imperative vs declarative | Steps you run (repeat → duplicates) vs desired end state compared with current state (repeat → no change) | 16 |
-| `terraform init/plan/apply/destroy` | Download provider / preview changes / build (asks `yes`, or `-auto-approve`) / delete everything the project made | 16 |
-| resource / data / variable / output | Create something / look something up / reusable value (`var.x`) / print a value after apply | 16 |
-| Terraform state | Record of what Terraform built (`terraform.tfstate`); used to compute the difference; keep private | 16 |
-| `depends_on` | Explicit order between resources when no reference implies it (EIP after IGW) | 16 |
+| Flask | Small Python web framework; the dev server listens on a port (5000 in class) | 9 |
+| `uv` | Fast Python tool to create projects and virtual environments and install packages | 9 |
+| Virtual environment (`.venv`) | Isolated folder of Python packages for one project; `source .venv/bin/activate` turns it on | 9 |
+| Health check settings | Healthy/unhealthy threshold = how many passes/fails flip a target; timeout and interval control the check | 9 |
+| IAM | Identity and Access Management: controls who you are (authentication) and what you may do (authorization); free and global | 9 |
+| IAM user / group / role | User = one person or program; group = users sharing permissions; role = permissions a service can assume | 9 |
+| Policy / AdministratorAccess | JSON of Effect/Action/Resource; AdministratorAccess allows everything | 9 |
+| Least privilege | Give only the permissions that are needed | 9 |
+| Access key | Access key ID + secret access key (secret shown once); lets the CLI/SDK call AWS; never share or commit | 9 |
+| AWS CLI / `aws configure` | Command-line tool for the AWS API; `aws configure` saves keys and region in `~/.aws/` | 9 |
+| boto3 (SDK) | AWS library for Python; reads the same `~/.aws/credentials` | 9 |
+| PATH | List of folders the shell searches for commands; fixes "command not found" | 9 |
+| LINE Messaging API channel | The bot's account in LINE Developers; gives a channel secret (checks signatures) and a channel access token (lets you reply) | 10 |
+| Webhook | A URL the platform calls (HTTP POST) when something happens, e.g. a user messages the bot | 10 |
+| ngrok | Gives your local port (e.g. 5000) a temporary public HTTPS URL, so LINE can reach a laptop | 10 |
+| AWS Lambda | Function as a Service: upload code, AWS runs it on each event; pay per call, no server to manage | 10 |
+| Lambda layer | A zip of libraries (top folder `python/`) that functions can share | 10 |
+| API Gateway (HTTP API) | Gives a Lambda function a public HTTPS URL (trigger) | 10 |
+| CloudWatch Logs | Where Lambda's `print`/errors go; first place to look when it fails | 10 |
+| Elastic Beanstalk | PaaS: upload the app, AWS builds EC2/load balancer/scaling for you | 10 |
+| Cloudflare Origin Certificate | Free cert (up to 15 years) trusted only by Cloudflare; encrypts Cloudflare ↔ your server | 11 |
+| S3 object / key | A file in S3 / its full name incl. "folders" (prefixes); S3 is flat | 11 |
+| Pre-signed URL | Temporary link that lets someone download a private object | 11 |
+| S3 versioning | Keeps old versions when you overwrite/delete; needed for replication | 11 |
+| S3 replication | Copies new objects to another bucket automatically (needs an IAM role) | 11 |
+| Lifecycle rule | Moves objects to cheaper storage classes or deletes them after N days | 11 |
+| SSL mode Flexible | Browser↔Cloudflare HTTPS, Cloudflare↔origin HTTP (used for S3 website endpoints) | 12 |
+| Cloudflare security rule | WAF-style rule on proxied traffic: match (country, IP, path…) → Block/Challenge | 12 |
+| Turnstile | Cloudflare's CAPTCHA replacement; site key in the page, secret key on the server | 12 |
+| Origin (web) | Protocol + host + port; different origin = cross-origin | 12 |
+| CORS | Rules on the resource owner saying which other origins may read it | 12 |
+| App password | 16-letter Google password for one program (e.g. SMTP); needs 2-Step Verification | 12 |
+| DDNS | Script updates a DNS record when the server's public IP changes | 13 |
+| cron / crontab | Linux scheduler; `*/10 * * * *` = every 10 minutes | 13 |
+| Spot instance | Spare EC2 capacity, much cheaper, but AWS can take it back | 13 |
+| ECR | AWS's private Docker image registry | 13 |
+| ECS Express Mode | Runs a container image as a web service with a URL in a few clicks | 13 |
+| Cloudflare Tunnel | `cloudflared` opens an outbound tunnel so a server with no public IP/port can be reached | 13 |
+| Terraform / IaC | Infrastructure as Code: describe cloud resources in `.tf` files; Terraform creates, changes and deletes them | 14 |
+| Imperative vs declarative | Steps you run (repeat → duplicates) vs desired end state compared with current state (repeat → no change) | 14 |
+| `terraform init/plan/apply/destroy` | Download provider / preview changes / build (asks `yes`, or `-auto-approve`) / delete everything the project made | 14 |
+| resource / data / variable / output | Create something / look something up / reusable value (`var.x`) / print a value after apply | 14 |
+| Terraform state | Record of what Terraform built (`terraform.tfstate`); used to compute the difference; keep private | 14 |
+| `depends_on` | Explicit order between resources when no reference implies it (EIP after IGW) | 14 |

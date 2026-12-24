@@ -1,302 +1,239 @@
-# Week 13 — HTTPS for an EC2 website with Cloudflare, then S3 (buckets, versioning, replication, lifecycle, static website, CLI)
+# Week 14 — S3 website on your own domain with HTTPS (Cloudflare), Cloudflare security rules & Turnstile, CORS between buckets, sending email with Python
 
-> **Class of Nov 24, 2026.** 
+> **Class of Dec 1, 2026.**
 
-## 0. The two topics in plain words
+## 0. Today in plain words
+1. **Finish last week's S3 website properly:** the S3 address is long and only **HTTP**. Put **Cloudflare** in front: your own name (`www.<YOUR_DOMAIN>`), **HTTPS**, and a free **CDN**.
+2. **What Cloudflare's proxy (orange cloud) really does:** hides your server's IP and lets you add **security rules** (e.g. block a country). Bonus: **Turnstile**, Cloudflare's "are you human?" box.
+3. **CORS:** why a web page **can't load files from another site** unless that site allows it, shown with two S3 buckets.
+4. **Send an email from Python** through Gmail (useful for monitoring alerts).
 
-**Part 1 – HTTPS without a load balancer.** In week 8 we got HTTPS by putting a certificate on the **load balancer**. But what if you only have **one EC2 running Apache**? Today: get a free certificate from **Cloudflare** (valid **15 years**), install it in Apache, and let Cloudflare sit in front of the server.
+## 1. Part A: S3 static website + own domain + HTTPS
 
-**Part 2 – S3 (Simple Storage Service).** AWS's file storage in the cloud. You make a **bucket** (a container) and put **objects** (files) in it. We try: upload, private vs public access, versions, automatic copying to another bucket (replication), moving old files to cheaper storage (lifecycle), hosting a website straight from a bucket, and the `aws s3` commands.
+### 1.1 Why
+The S3 website endpoint `http://<bucket>.s3-website.<region>.amazonaws.com`:
+- is **long and unprofessional**, a bad "face" for a company;
+- uses **HTTP**, not HTTPS (browsers say *Not secure*).
 
-## 1. Why Cloudflare? (the professor's reason)
-- With AI, attacks are getting stronger. Any server on the public internet without protection can be taken down easily.
-- **Cloudflare** (people in the industry just say **"CF"**) sits **between visitors and your server**. It blocks **DDoS** attacks, can check whether a visitor is a bot, and manages **DNS**. It also hands out free certificates for HTTPS.
-- This topic is new this year.
+### 1.2 The golden rule
+**The bucket name must be exactly the hostname you will use**, e.g. a bucket called **`www.<YOUR_DOMAIN>`**. S3 decides which bucket to serve by looking at the host name in the request. (This is also why last week's `s3web` CNAME failed: the bucket had a different name.)
 
-### HTTPS needs two things
-| Thing | What it is | Where it goes on the server |
-|---|---|---|
-| **Certificate** (證書) | A public "ID card" that proves the website is who it says it is | `/etc/ssl/certs/cloudflare.pem` |
-| **Private key** (私鑰) | The secret half used for the encrypted connection. Never share it | `/etc/ssl/private/cloudflare.key` |
-
-The professor used Cloudflare's **Origin Certificate**: the certificate for the connection **from Cloudflare to your server**. Visitors see Cloudflare's own public certificate, and Cloudflare talks to your EC2 with the origin certificate. That only works if traffic goes **through** Cloudflare, which is why the **Proxy** switch (step 4) must be on.
-
-```
- Browser ──HTTPS (Cloudflare's cert)──► Cloudflare (proxy, orange cloud) ──HTTPS (Origin cert)──► EC2 Apache :443
-```
-
-## 2. Part 1 steps: HTTPS on EC2 with a Cloudflare Origin Certificate
-The professor followed two Chinese tutorials (links shared in Telegram): realnewbie.com "Cloudflare + Let's Encrypt + Apache" and stackoverflow.max-everyday.com "cloudflare-ssl-free".
-
-### 2.1 Basic HTTP web server
-1. **Launch an EC2**: name `web`, **Ubuntu**, your key pair, and a **security group that allows SSH (22), HTTP (80) and HTTPS (443)** (one made in an earlier week). Everything else default.
-2. Connect, then:
-   ```bash
-   sudo apt update
-   sudo apt install -y apache2
-   ```
-3. Test `http://<EC2_PUBLIC_IP>`: the Apache default page appears, and the browser says **Not secure**. Goal: make it `https://`.
-
-### 2.2 Create the Origin Certificate in Cloudflare
-1. Log in to **Cloudflare** → pick your domain → left menu **SSL/TLS** → **Origin Server** → **Create Certificate**.
-2. Settings: **private key type RSA (2048)**, the hostnames it protects (`<YOUR_DOMAIN>` and `*.<YOUR_DOMAIN>`, the default), **certificate validity 15 years** (the longest). Everything else default → **Create**.
-3. The page shows two boxes: **top = Origin Certificate**, **bottom = Private Key**. Copy each one **exactly**, from `-----BEGIN…` to `-----END…-----` and nothing more. **The private key is shown only once.**
-
-### 2.3 Put them on the server
-```bash
-sudo su -                        # these folders need root
-cd /etc/ssl/certs
-vim cloudflare.pem               # paste the CERTIFICATE (top box), :wq
-cd /etc/ssl/private
-vim cloudflare.key               # paste the PRIVATE KEY (bottom box), :wq
-```
-(Pasting into the browser-based terminal sometimes failed for him; paste with the browser terminal's own paste option, or `Shift+Insert`.)
-
-### 2.4 Tell Apache to use port 443 with that certificate
-The config file is **`/etc/apache2/sites-available/000-default.conf`** (the tutorial page did not say which file; this is it on Ubuntu). It already has the port-80 site at the bottom. Add a **port 443** site **above** it:
-```apache
-<VirtualHost *:443>
-    ServerAlias <YOUR_DOMAIN>
-    DocumentRoot /var/www/myweb
-
-    SSLEngine on
-    SSLCertificateFile /etc/ssl/certs/cloudflare.pem
-    SSLCertificateKeyFile /etc/ssl/private/cloudflare.key
-
-    <Directory /var/www/myweb/>
-        AllowOverride All
-        Require all granted
-    </Directory>
-</VirtualHost>
-```
-- `ServerAlias` = your domain name. `DocumentRoot` = the folder with the website files (a new one, `myweb`).
-- `SSLEngine on` + the two file paths = "use HTTPS with this certificate and key".
-- **Keep the port-80 part for now.** Remove it only after HTTPS works, or you won't know which part is broken.
-
-![Port-443 VirtualHost on top, the original port-80 one below](images/w13-apache-443-vhost.jpg)
-
-### 2.5 Website folder, enable SSL, check, restart
-```bash
-sudo mkdir -p /var/www/myweb
-echo "hi https" | sudo tee /var/www/myweb/hi.htm     # a test page
-sudo a2enmod ssl                  # switch on Apache's SSL module
-sudo apache2ctl configtest        # must print "Syntax OK"
-sudo systemctl restart apache2
-```
-
-### 2.6 Point the domain at the EC2 (Cloudflare DNS)
-1. Note the EC2 **public IP**.
-2. Cloudflare → your domain → **DNS → Records** → **Add record** (or edit the existing one): **Type A**, **Name** = your domain (or `@`), **IPv4 address** = `<EC2_PUBLIC_IP>`.
-3. **Proxy status: ON (orange cloud, "Proxied")**. The professor forgot this at first, and it is the step that matters most: the Origin Certificate is trusted only by Cloudflare, so traffic must go through Cloudflare.
-4. **Save.** Changes are not always instant; wait a little.
-5. *(check)* The tutorial on screen also says to change Cloudflare **SSL/TLS → Overview → encryption mode** from **Flexible** to **Full (strict)**, so the Cloudflare→EC2 leg is encrypted too. The professor did not show this step.
-
-### 2.7 Test
-- Open `https://<YOUR_DOMAIN>/hi.htm`. The address bar shows the **padlock**.
-- **Chrome kept saying "Not secure" for him** because of its **cache**. A different browser (Edge) worked straight away. Try a private window or another browser before assuming it is broken.
-- Hand-in: a screenshot of your site working over https.
-
-### 2.8 Optional: send all HTTP visitors to HTTPS
-Once 443 works, edit the port-80 part of `000-default.conf`: comment out its old lines with `#` and add a permanent redirect:
-```apache
-<VirtualHost *:80>
-    ServerAlias <YOUR_DOMAIN>
-    # send HTTP traffic permanently to HTTPS
-    Redirect permanent / https://<YOUR_DOMAIN>/
-</VirtualHost>
-```
-```bash
-sudo systemctl restart apache2
-```
-`Redirect permanent` = HTTP status **301**: "this page has moved to https for good", and the browser follows it automatically.
-
-### Why this method (vs the morning class)
-The other class used **Let's Encrypt** (via certbot). Those certificates are short-lived (90 days; the professor said "half a year") and must be **renewed automatically**. A **Cloudflare Origin Certificate lasts 15 years**. The result for visitors is the same. **Cloudflare + AWS** is a common combination in practice.
-
-## 3. Part 2: S3 basics (concepts)
-
-### 3.1 Objects, keys and values (key-value storage)
-- Everything you store in S3 is an **object** (a file) inside a **bucket** (儲存桶).
-- Each object has a **key** = its **full path**: `s3://my-bucket/my_folder1/another_folder/my_file.txt`.
-  - Key = **prefix** (`my_folder1/another_folder/`) + **object name** (`my_file.txt`).
-- The **value** = the file's content.
-- **There are no real folders.** S3 is **flat**; the console just *shows* prefixes as folders.
-- One object can be up to **5 TB**. Big uploads (over **5 GB**) must be split into parts (**multipart upload**).
-- S3 can **encrypt** data in transit and at rest (default encryption is on).
-
-### 3.2 Region vs global name
-- A bucket **lives in one region** (his: us-east-2; some students' free accounts: Sydney).
-- But the bucket **name is globally unique**: if anyone, anywhere, already has `1234567`, you can't create `1234567` in any region.
-- Naming habit: start with what it is, then your name, then the purpose: `s3-<yourname>-bucket1`, `s3-<yourname>-bucket2`, `s3-<yourname>-web1`.
-
-### 3.3 Storage classes (why there are many prices)
-Like SSD vs hard disk vs **tape**: faster storage costs more.
-| Class | Use for | Easy picture |
-|---|---|---|
-| **Standard** | Files used every day | SSD |
-| **Standard-IA** (Infrequent Access) | Used about once a month (e.g. after 30 days) | Slower, cheaper |
-| **Glacier Instant Retrieval** | About once a quarter (90 days), still need it instantly | |
-| **Glacier Flexible Retrieval** | Archives; minutes to hours to get back | |
-| **Glacier Deep Archive** | Maybe once a year or never (e.g. after 180 days) | Tape: cheapest |
-| **Intelligent-Tiering** | Let AWS move it automatically by usage | |
-
-Example: a phone company records every call; those logs are read once or twice, then almost never, but there are huge amounts, so keeping them in Standard costs a fortune. Side note: tape is popular again because AI model checkpoints are huge and tape is the cheapest place to keep them.
-
-## 4. Part 2 steps: S3 in the console
-
-### 4.1 Create two buckets
-1. Console → **S3** (pin it to the favourites bar with the star) → **Create bucket**.
-2. **Bucket type:** General purpose. **Name:** `s3-<yourname>-bucket1`.
-3. **Object Ownership:** ACLs **disabled** (recommended).
-4. **Block all public access:** **ON** (default). Your data is private.
-5. **Bucket Versioning:** **Disable** for now (we turn it on later).
-6. **Default encryption:** default. → **Create bucket**. (If it fails, the name is probably taken.)
-7. Make a second one the same way: `s3-<yourname>-bucket2`.
-
-### 4.2 Upload and the "Access Denied" lesson
-1. Open bucket1 (it says *No objects*) → **Upload** → **Add files** → pick a picture (rename it to something short, e.g. `1.png`) → **Upload**. You see name, upload time, size, **storage class Standard**.
-2. Click the object:
-   - **Open** button → the picture shows.
-   - Copy the **Object URL** (`https://<bucket>.s3.<region>.amazonaws.com/1.png`) into a new tab → **AccessDenied**.
-3. **Why the difference?** The bucket blocks public access, so the plain URL is refused. The **Open** button makes a **pre-signed URL**: a link with a temporary signature that works for a short time only (minutes up to hours), then expires.
-
-### 4.3 Versioning (keep old copies)
-1. Make `a.txt` with `hi`, upload, Open → `hi`.
-2. Change it to `hi123`, upload again, Open → `hi123`. **Without versioning, the new file simply replaces the old one.**
-3. Bucket → **Properties** → **Bucket Versioning** → **Edit** → **Enable** → Save.
-4. Change `a.txt` again (`hi123456`) and upload. The list still shows one file, but now there is a **Show versions** switch: turn it on and you see the **old and new versions** listed. Open each to compare.
-5. **Version ID:** files uploaded **before** versioning was on have version ID **`null`** (that's why they were overwritten). After enabling, **each upload gets its own version ID**; the newest is shown, older ones are hidden but kept.
-6. To get an old version back: select that version → **Open** / **Download**.
-- Why it's useful: you upload release 1.0, then 1.1 breaks everything; roll back to the old version (similar idea to Git history).
-
-### 4.4 Replication (automatic backup to another bucket)
-Idea: **異地備份** (off-site backup). Upload once to bucket1, and S3 copies it to bucket2 by itself, normally a bucket in **another region/country**, so one disaster can't destroy both. (Free accounts can only use the same region; same-region backup is only practice.)
-1. **Enable versioning on bucket2 too.** Replication requires versioning on **both** buckets.
-2. bucket1 → **Management** → **Replication rules** → **Create replication rule**.
-3. **Name:** `s3-replication-rule1`. **Status:** Enabled.
-4. **Source:** bucket1. **Rule scope:** **Apply to all objects in the bucket**.
-5. **Destination:** **Choose a bucket in this account** → **Browse S3** → bucket2. (Here you could pick a bucket in any region.)
-6. **IAM role:** **Create new role** (explained below).
-7. **Encryption:** leave off. Other settings default → **Save**.
-8. "Replicate existing objects?" → **No** (only new uploads will be copied) → **Submit**.
-9. Test: upload `c.txt` to bucket1 → open bucket2 and refresh: after a short wait `c.txt` appears.
-
-![Create replication rule: source bucket, apply to all objects, destination bucket](images/w13-s3-replication-rule.jpg)
-
-**Users vs roles (important concept)**
-- **IAM user / group** = permissions for a **person** (week 10: a user who may only use S3, or only EC2).
-- **IAM role** = permissions for a **resource acting on another resource**. EC2, S3, Lambda are resources.
-- Here *you* only uploaded to bucket1. It is **bucket1 (S3)** that writes the copy into bucket2, so S3 needs a **role** allowing it to read bucket1 and write bucket2. Without the role the copy would be refused. "Create new role" makes one for you.
-
-### 4.5 Lifecycle rules (move old files to cheaper storage)
-bucket → **Management** → **Lifecycle rules** → **Create lifecycle rule**: name `s3-lifecycle-rule1`, apply to **all objects**, tick **Transition current versions of objects between storage classes**, then add steps, e.g.
-- after **30 days** → **Standard-IA**
-- after **90 days** → **Glacier Instant Retrieval** / Flexible Retrieval
-- after **180 days** → **Glacier Deep Archive**
-
-S3 then moves files automatically. Only shown, not saved (Cancel): we can't wait 30 days in class. Remember it exists for when a company stores lots of data and wants to save money.
-
-### 4.6 Host a static website from a bucket
-A website with no server-side code (plain HTML/CSS/JS, e.g. information pages) doesn't need EC2 at all.
-1. On your PC make two files:
-   - `index.html` → `Hello World`
-   - `error.html` → `error` (shown when a page doesn't exist)
-2. **Create bucket** `s3-<yourname>-web1` (all defaults) → **Upload** both files.
-3. bucket → **Properties** → scroll to the bottom → **Static website hosting** → **Edit** → **Enable** → **Host a static website** → **Index document** `index.html`, **Error document** `error.html` → **Save**.
-4. The same section now shows the **Bucket website endpoint** (`http://<bucket>.s3-website.<region>.amazonaws.com`). Open it → **403 Forbidden**. Why? Two locks:
-
-**S3 has two locks on public access**
-| Lock | Where | What it decides |
-|---|---|---|
-| 1. **Block public access** | Permissions → Block public access (bucket settings) | *May* the public get in at all? |
-| 2. **Bucket policy** | Permissions → Bucket policy | *What* may they do (read? write? list?) |
-
-5. **Lock 1:** **Permissions** → **Block public access** → **Edit** → **untick** *Block all public access* → Save → type `confirm`. Refresh the site → **still 403**: lock 2 is empty, and S3 allows only what a policy explicitly allows (a **whitelist**).
-6. **Lock 2:** **Permissions** → **Bucket policy** → **Edit** → paste (change the bucket name to **yours**):
+### 1.3 Steps
+1. **Create bucket** → name **`www.<YOUR_DOMAIN>`** → everything else default → Create.
+2. **Copy the website files** from last week's bucket: select `index.html` and `error.html` → **Actions → Copy** → destination = the new bucket. (Or upload them again.)
+3. **Properties → Static website hosting → Edit → Enable** → index `index.html`, error `error.html` → Save.
+4. **Permissions:** **Block public access → Edit → untick all → Save → confirm**, then **Bucket policy** with **your new bucket name**:
    ```json
    {
      "Version": "2012-10-17",
-     "Statement": [
-       {
-         "Sid": "Statement1",
-         "Effect": "Allow",
-         "Principal": "*",
-         "Action": "s3:GetObject",
-         "Resource": "arn:aws:s3:::s3-<yourname>-web1/*"
-       }
-     ]
+     "Statement": [{
+       "Sid": "Statement1",
+       "Effect": "Allow",
+       "Principal": "*",
+       "Action": "s3:GetObject",
+       "Resource": "arn:aws:s3:::www.<YOUR_DOMAIN>/*"
+     }]
    }
    ```
-   - `Effect: Allow`, `Principal: "*"` = **anyone**; `Action: s3:GetObject` = may **read/download** objects (not upload, delete or list); `Resource: …/*` = **every object in this bucket**.
-   - **ARN** = Amazon Resource Name, the unique ID of any AWS resource (`arn:aws:s3:::bucket-name`). The editor shows your bucket's ARN above the box. You can also use **Policy examples** or **Add actions** on the right instead of pasting.
-7. **Save changes**, refresh → **Hello World**. Try a page that doesn't exist (`/112.html`) → your **error.html** shows.
-8. Hand-in: screenshot showing the S3 website address and Hello World.
+   Open the **bucket website endpoint** → Hello World (this is last week's lab, repeated).
+5. **Cloudflare → DNS → Records → Add record:**
+   - **Type CNAME**, **Name** `www` (so the full name = the bucket name),
+   - **Target** = the **bucket website endpoint** from Properties → Static website hosting, **without `http://`** (e.g. `www.<YOUR_DOMAIN>.s3-website.us-east-2.amazonaws.com`),
+   - **Proxy status: Proxied (orange)**. Needed for HTTPS → **Save**.
 
-![Bucket policy: allow everyone s3:GetObject on every object in the bucket](images/w13-s3-bucket-policy.jpg)
+   ![CNAME www → S3 website endpoint, Proxied](images/w14-cloudflare-cname-www.jpg)
 
-### 4.7 A nicer name for the S3 site (unfinished)
-The endpoint is long and ugly. The professor tried a **CNAME** record in Cloudflare (`s3web.<YOUR_DOMAIN>` → the S3 website endpoint without `http://`, proxy off). It **did not work in class**; he will fix it next week.
-*(Likely reason, from the course notes: for the S3 website endpoint the **bucket name must be exactly the hostname**, e.g. a bucket called `s3web.<YOUR_DOMAIN>`, because S3 picks the bucket by the requested host name.)*
+6. **Cloudflare → SSL/TLS → Overview → Configure → choose Flexible.**
+   - **Flexible** = browser ↔ Cloudflare is **HTTPS**; Cloudflare ↔ origin is **HTTP**. That is what we need here because the **S3 website endpoint only speaks HTTP**. (Full/Full (strict) would make Cloudflare try HTTPS to S3 and fail.)
+   - Compare week 13: there the EC2 had its own certificate, so Full (strict) was possible.
 
-## 5. CloudFront and CDN (preview)
-**CDN = Content Delivery Network.** Copies (caches) your static content at **edge locations** around the world (Europe, US, Asia…). A visitor is sent to the **nearest** copy:
-1. The visitor's IP shows roughly where they are.
-2. **DNS** answers with the closest cache location.
-3. The content comes from there, not from your real server.
+   ![SSL/TLS encryption mode: Flexible](images/w14-cloudflare-ssl-flexible.jpg)
 
-Benefits: faster for users, traffic spread out, much less load on the origin server. The focus is the **content**, not *which* server has it (old way: "go to that one IP"). AWS's CDN is **CloudFront**, coming in a later class, usually with an S3 static site as the origin.
+7. Open **`https://www.<YOUR_DOMAIN>`** → Hello World with the **padlock** (click it to see the certificate).
+8. Hand-in: one screenshot of the plain S3 address and one of your own HTTPS address.
 
-## 6. S3 with the AWS CLI
-In WSL (CLI installed in week 10). If the key no longer works, make a new access key for your IAM user and run `aws configure` again.
-```bash
-aws configure                                   # access key, secret, region, format
-aws s3 ls                                       # list your buckets
-echo hi > hi.htm
-aws s3 cp hi.htm s3://s3-<yourname>-bucket1     # upload one file
-aws s3 ls s3://s3-<yourname>-bucket1            # list files in a bucket
+### 1.4 Three advantages of this setup
+1. **HTTPS** connection.
+2. A **proper, professional domain name**.
+3. **CDN for free**: with Proxied on, Cloudflare caches your site at locations around the world (a European visitor gets it from a European copy). The professor tested AWS's own CDN (**CloudFront**) last week, and the **free plan would not let him use it**, so Cloudflare takes its place in this course.
 
-mkdir ttt && cd ttt
-aws s3 cp s3://s3-<yourname>-bucket1 . --recursive   # download EVERYTHING into this folder
+## 2. Part B: What the orange cloud (Proxy) does
 
-echo "123456" > c.txt
-aws s3 sync . s3://s3-<yourname>-bucket1        # upload only what changed (here: c.txt)
+### 2.1 DNS analytics
+Cloudflare → **DNS → Analytics**: how often each name was queried, query types (A, CNAME…), and **source IPs/countries**, so you can see who is looking for your site.
 
-aws s3 mv <src> <dst>                           # move / rename
-aws s3 rm s3://s3-<yourname>-bucket1/c.txt      # delete one file
+### 2.2 Demo: Proxy hides your server's real IP
+The professor made an A record `ssh.<YOUR_DOMAIN>` → his EC2's IP.
+- **DNS only (grey):** `nslookup ssh.<YOUR_DOMAIN>` → answers the **real EC2 IP**.
+- **Proxied (orange):** asked again → still the old IP! Why? His PC asks the **campus DNS server** (`10.10.10.3`), which had **cached** the old answer.
+- Ask a DNS server without that cache: `nslookup ssh.<YOUR_DOMAIN> 8.8.8.8` → **Cloudflare's IPs** (several IPv4/IPv6 addresses), **not** the EC2's.
+
 ```
-| Command | Meaning |
-|---|---|
-| `ls` | list buckets, or files in a bucket |
-| `cp` | copy (local → S3 = upload, S3 → local = download) |
-| `--recursive` | needed for **a whole bucket or folder** (many files) |
-| `sync` | compare both sides and copy **only new or changed files** (like `rsync`) |
-| `mv` / `rm` | move / delete |
+ Your PC ──► campus DNS (10.10.10.3, has a cache) ──► Cloudflare DNS
+   Proxied: the answer is Cloudflare's own IPs → attackers never learn the real server IP
+```
+So: **Proxied hides the real server IP** (attackers can't hit it directly), and since all traffic passes through Cloudflare, it can **filter** it. Lesson: turn Proxy on from the start, before the real IP gets cached around the internet.
 
-### What went wrong (in class)
-| Command | Result | Why |
+> Proxy works for web traffic (HTTP/HTTPS). For a real SSH server you'd keep **DNS only**; the SSH record here was just to show the IP hiding.
+
+### 2.3 Security rules (a firewall in front of your site)
+Cloudflare → **Security → Security rules → Create rule → Custom rule**.
+1. You can describe the rule in words (**Create rule with AI**), e.g. *"only allow IP from Taiwan can access"* → **Submit** → it fills in `Country equals Taiwan`. Check what it made: AI can be wrong.
+2. For the demo he flipped it: **name** `Block TWIP`, **field** *Country* **equals** *Taiwan*, **action** **Block** → **Deploy**.
+3. Test (use a fresh browser or private window to avoid cache):
+   - From Taiwan → **"Sorry, you have been blocked"**.
+   - Turn on a VPN (**Touch VPN** browser extension) → choose **Canada** / **Australia** → check with a "what is my IP" site → the page loads.
+4. Other conditions: continent, AS number, IP address, hostname, URI path, user agent (browser), cookies, SSL… Actions: Block, Managed Challenge, Skip…
+5. **Rate limiting rules:** e.g. "more than N requests in M seconds from one IP → block". Helps against floods and DDoS.
+6. **Delete the test rule afterwards**, or it will confuse you later.
+
+![Create rule with AI: "only allow ip from Taiwan can access"](images/w14-cloudflare-rule-with-ai.jpg)
+
+> These features only work for **Proxied** records: Cloudflare can only filter traffic that passes through it. **DNS only** = no protection.
+
+### 2.4 Cloudflare Turnstile (a friendlier CAPTCHA)
+**Problem:** bots fill in forms, brute-force passwords and scrape sites. The old defence is a **CAPTCHA** ("type the letters you see"), which annoys humans. **Turnstile** shows the small Cloudflare spinner that checks you're human automatically.
+
+Files from the professor (Telegram): `form.htm` (plain form: name + phone + Submit), `form2.htm` (same form + Turnstile), `turnstile.txt` (to note your keys).
+1. Cloudflare → search **Turnstile** (Quick search) → **Add widget** → name it, add your **hostname/domain** → Create.
+2. You get a **Site Key** (public, goes in the page) and a **Secret Key** (private, for the server). Save both in `turnstile.txt`.
+3. `form2.htm` differs from `form.htm` in **two places**:
+   ```html
+   <!-- 1. in <head>: load Cloudflare's Turnstile script -->
+   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+   <!-- 2. right before the Submit button: the widget, with YOUR site key -->
+   <div class="cf-turnstile" data-sitekey="<YOUR_SITE_KEY>"></div>
+   <button type="submit">送出</button>
+   ```
+   (Standard Turnstile snippet; check it matches his file. Use **your own** site key; keys belong to your registration.)
+4. Hosting it from the S3 bucket gave him problems, so he served it from an **EC2 with Apache**:
+   ```bash
+   scp -i <KEY>.pem form.htm form2.htm ubuntu@<EC2_PUBLIC_IP>:/tmp/     # copy to /tmp first
+   ssh -i <KEY>.pem ubuntu@<EC2_PUBLIC_IP>
+   sudo cp /tmp/form*.htm /var/www/html/                                 # then into the web root
+   ```
+5. Open `http://<your site>/form2.htm` → the widget shows **"Verifying… you are human"** → tick → Submit.
+- *Note:* real protection also needs the **server** to check the token with Cloudflare using the **Secret Key** (the `siteverify` API). The class demo only shows the front-end part.
+- Hand-in: screenshot of your form with the Turnstile check.
+
+## 3. Part C: CORS (Cross-Origin Resource Sharing)
+
+### 3.1 Words first
+- **Origin** = **protocol + host name + port**. E.g. `https://www.example.com:443` (HTTPS = 443, HTTP = 80).
+- **Same origin:** `http://www.example.com/a.html` and `http://www.example.com/b.html` (same protocol, host, port).
+- **Cross origin:** `http://www.example.com` vs `http://other.example.com` (different host → different origin).
+- **CORS rule:** if a page from origin A uses JavaScript to fetch something from origin B, the **browser asks B first** whether A is allowed. B answers with headers like `Access-Control-Allow-Origin: <A>` and which methods (GET/PUT/DELETE…) it allows. If B says nothing, **the browser blocks it**.
+- **Important:** you configure CORS on the site that **owns the resource** (B), not on the page that asks (A).
+
+```
+ Browser ──GET index2.html──► bucket 1 (origin A)
+    │  index2.html's script wants extra.html from bucket 2 (origin B)
+    └──► bucket 2: "may origin A read this?"  ── CORS rule says yes → loaded / no rule → blocked
+```
+
+### 3.2 Lab files (from Telegram)
+`index.html`, `index2.html`, `extra.html`, `apple.jpg`, `cors_config.json`.
+- `index.html`: title *My First Web Page*, text **I love apple**, picture `apple.jpg`, and a script that loads **`extra.html`** (which says *"This extra page has been successfully loaded!"*) into the page.
+- `index2.html`: the same, but loads `extra.html` **from the other bucket's website URL**.
+
+### 3.3 Steps
+1. **Bucket 1** (any website bucket from before, e.g. `s3-<yourname>-web1`): delete the old files, upload `index.html`, `extra.html`, `apple.jpg`. Open the website endpoint → apple + "successfully loaded" (**same origin works**).
+2. **Edit `index2.html`**: replace the `extra.html` URL with **bucket 2's website endpoint** (bucket 2 = another website bucket, e.g. `www.<YOUR_DOMAIN>`). Upload `index2.html` to **bucket 1**.
+3. Upload **`extra.html` to bucket 2**.
+4. Open `<bucket 1 endpoint>/index2.html` → the apple shows but the extra text **does not load**: cross origin, no permission. (Browser console: *blocked by CORS policy*.)
+5. **Bucket 2 → Permissions → Cross-origin resource sharing (CORS) → Edit** → paste (put **bucket 1's** website endpoint as the allowed origin):
+   ```json
+   [
+     {
+       "AllowedHeaders": ["*"],
+       "AllowedMethods": ["GET"],
+       "AllowedOrigins": ["http://s3-<yourname>-web1.s3-website.<REGION>.amazonaws.com"],
+       "ExposeHeaders": [],
+       "MaxAgeSeconds": 3000
+     }
+   ]
+   ```
+   - `AllowedOrigins` = **who** may load my files (bucket 1's site; no trailing `/`).
+   - `AllowedMethods: GET` = they may only **read**.
+   - `MaxAgeSeconds` = how long the browser may remember this answer.
+6. Save → refresh `index2.html` → now **"This extra page has been successfully loaded!"** appears.
+7. Hand-in: screenshot of `index2.html` loading the extra page.
+
+![CORS configuration on bucket 2 allowing GET from bucket 1's website](images/w14-s3-cors-config.jpg)
+
+**What went wrong (in class):** it still failed after adding CORS. The professor had **not changed the URL inside `index2.html`** to his own second bucket. After fixing that and re-uploading, it worked. He also pasted his config into an AI chat to check it, a reasonable way to debug. **Use your own URLs, not the ones in the sample files.**
+
+## 4. Part D: Send an email from Python with Gmail
+**Why:** monitoring scripts can email you when, say, CPU or memory is too high (or send a LINE message instead).
+
+1. Turn on Google 2-Step Verification if it isn't already, then open the **Google App Passwords** page (myaccount.google.com/apppasswords), name it e.g. `Python email` → **Create** → copy the 16-letter password and **remove the spaces**.
+   **You do not use your normal Gmail password**; the program logs in with the **app password**.
+2. New project:
+   ```bash
+   uv init test-gmail --python=3.12
+   cd test-gmail
+   uv sync
+   source .venv/bin/activate
+   vim sendmail.py
+   ```
+3. Code (only standard library; rebuilt from the screen, *(check)* against the professor's file):
+   ```python
+   import smtplib
+   from email.mime.text import MIMEText
+
+   def send_email(sender_email, sender_password, receiver_email, subject, message):
+       try:
+           msg = MIMEText(message, 'plain', 'utf-8')
+           msg['Subject'] = subject
+           msg['From'] = sender_email
+           msg['To'] = receiver_email
+
+           with smtplib.SMTP_SSL('smtp.gmail.com', 465) as server:   # Gmail's SMTP over SSL
+               server.login(sender_email, sender_password)
+               server.send_message(msg)
+           print("郵件已成功寄送")
+       except Exception as e:
+           print(f"寄送電子郵件時發生錯誤：{e}")
+
+   # fill in your own details
+   sender_email = "<YOUR_GMAIL>"
+   sender_password = "<YOUR_APP_PASSWORD>"      # 16 letters, no spaces
+   receiver_email = "<RECEIVER_EMAIL>"
+   subject = "測試郵件"
+   message = "這是一封測試郵件，由 Python 程式碼寄送，Hello World"
+
+   send_email(sender_email, sender_password, receiver_email, subject, message)
+   ```
+4. `python sendmail.py` → *郵件已成功寄送* → check the receiver's inbox.
+5. Hand-in: screenshot of the received mail.
+- **Security:** the app password works like your password for sending mail. Don't commit or share it; **revoke it** on the App Passwords page when done (the professor deleted his after showing it).
+
+## 5. Course announcements
+- Remaining topics: building a full **email server** (send + receive + webmail) and **Terraform** (heard as "Telephone"): write config files locally, and the cloud builds it; the same idea carries over to GCP/Azure.
+- Classes end in **week 15**. **Week 16: no class, but the final notes must be handed in by Dec 24**. **No notes = fail.**
+
+## 6. What went wrong (in class)
+| Problem | Cause | Fix |
 |---|---|---|
-| `aws s3 cp s3://bucket/* .` | `fatal error … (404) … Key "*" does not exist` | `aws s3` does **not** understand `*` wildcards |
-| `aws s3 cp s3://bucket .` | Nothing downloaded | Copying a whole bucket needs **`--recursive`** |
-| `aws s3 cp s3://bucket . --recursive` | Downloaded all 5 files | ✔ |
+| `nslookup` still showed the real EC2 IP after switching to Proxied | The campus DNS server (`10.10.10.3`) had **cached** the old answer | Ask another resolver: `nslookup <name> 8.8.8.8` → Cloudflare IPs |
+| Turnstile form didn't work from the S3 bucket | Not solved in class *(check)*: likely the widget's allowed hostname or the HTTP-only S3 endpoint | Served `form2.htm` from an EC2 Apache (`/var/www/html`) instead |
+| `index2.html` still couldn't load `extra.html` after adding CORS | The URL inside `index2.html` still pointed at the **sample** bucket | Put **your** bucket 2 URL in `index2.html`, re-upload |
+| CORS test confusing | Allowed origin must be **bucket 1's** website endpoint exactly (`http://`, no trailing `/`) | Copy it from bucket 1 → Properties → Static website hosting |
 
-![aws s3 ls / cp --recursive / sync in the terminal](images/w13-aws-s3-cli.jpg)
+## 7. Exam recap
+- S3 website on your own domain: **bucket name = hostname** (`www.<domain>`), CNAME → **bucket website endpoint** (no `http://`), **Proxied**, SSL/TLS **Flexible** (S3 website = HTTP only).
+- Benefits: **HTTPS**, **professional domain**, **CDN** caching.
+- **Proxied** hides the origin IP (Cloudflare IPs are returned) and enables **security rules**, **rate limiting**, **Turnstile**. DNS only = none of that. DNS caches can show old answers; test with another resolver (`nslookup name 8.8.8.8`).
+- **Turnstile** = CAPTCHA replacement: script tag + `cf-turnstile` div with the **site key**; the **secret key** stays on the server.
+- **Origin = protocol + host + port.** CORS is set on the server that **owns** the resource: `AllowedOrigins`, `AllowedMethods`, `AllowedHeaders`, `MaxAgeSeconds`.
+- Gmail from code: **app password** + `smtplib.SMTP_SSL('smtp.gmail.com', 465)`.
 
-## 7. Deleting a bucket
-A bucket **must be empty** before you can delete it: select it → **Empty** (type *permanently delete*) → then **Delete** (type the bucket name). With versioning on, Empty also removes the old versions. CLI shortcut: `aws s3 rb s3://<bucket> --force` (empties then removes).
+## 8. Security note
+- **Gmail app password** = a password for your mailbox. Keep it out of code you share and GitHub; revoke it after the lab.
+- **Turnstile secret key** stays on the server only (the site key is public).
+- **Delete the test security rule** (Block TW), or you'll lock yourself out later.
+- Proxied (orange) records hide your origin IP. A DNS-only record (like the `ssh` demo) shows it to everyone.
 
-## 8. Exam recap
-- HTTPS needs a **certificate + private key**. Cloudflare **Origin Certificate**: RSA 2048, up to **15 years**; cert → `/etc/ssl/certs/…pem`, key → `/etc/ssl/private/…key`.
-- Apache: `<VirtualHost *:443>` with `SSLEngine on`, `SSLCertificateFile`, `SSLCertificateKeyFile`; `a2enmod ssl`; `apache2ctl configtest`; `systemctl restart apache2`.
-- Cloudflare DNS **A record → EC2 IP** with **Proxy ON**. HTTP→HTTPS: `Redirect permanent / https://domain/`.
-- S3 = **object** storage, **key** = full path (prefix + name), **value** = content, **flat** (no real folders), max **5 TB** per object.
-- Bucket is **regional**, bucket **name is global**.
-- Object URL on a private bucket → **AccessDenied**; console **Open** = **pre-signed URL** (temporary).
-- **Versioning:** before enabling, version ID = `null` (overwrite); after, every upload gets a version ID and old ones are kept.
-- **Replication:** versioning on **both** buckets; needs an **IAM role** (resource acting on a resource). **User** = people, **role** = resources.
-- **Lifecycle:** Standard → Standard-IA → Glacier (Instant / Flexible) → Deep Archive.
-- **Static website:** enable hosting + index/error docs; public needs **both** Block Public Access **off** **and** a **bucket policy** (`s3:GetObject`, `Principal "*"`, `arn:aws:s3:::bucket/*`).
-- CLI: `aws s3 ls | cp | sync | mv | rm`, `--recursive` for folders, no `*` wildcards. Empty a bucket before deleting it.
-- **CDN/CloudFront** = cached copies near users.
-
-## 9. Clean up (avoid bills)
-Terminate the EC2; empty and delete the test buckets (especially with replication + versioning, which keep extra copies); delete the replication IAM role if you no longer need it; keep the Cloudflare origin key private (revoke the certificate in Cloudflare if it leaks).
+## 9. Clean up
+Delete the Cloudflare test security rule; terminate the demo EC2; empty/delete extra buckets; revoke the Gmail app password; delete the Turnstile widget if unused.

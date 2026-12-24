@@ -15,14 +15,13 @@ Weekly **course notes** (concepts first, then labs, then what went wrong) for th
 | [6](week-06/README.md) | Oct 13 | Serverless, RDS |
 | [7](week-07/README.md) | Oct 20 | New account + zero-spend budget, scalability, ASG |
 | [8](week-08/README.md) | Oct 27 | Load balancer, target groups, ASG binding, HTTPS |
-| 9 | Nov 3 | Test week: full demo (VPC, ASG, ALB, db) |
-| [10](week-10/README.md) | Nov 10 | Flask on EC2 behind a load balancer; IAM, AWS CLI, boto3 |
-| [12](week-12/README.md) | Nov 17 (1st half) | LINE Messaging API channel, echo bot with Flask (local) |
-| [11](week-11/README.md) | Nov 17 (2nd half) | ngrok, LINE + Gemini bot, Lambda + layer + API Gateway, Elastic Beanstalk |
-| [13](week-13/README.md) | Nov 24 | Cloudflare Origin Certificate HTTPS on Apache; S3 (versioning, replication, lifecycle, static site, CLI) | 
-| [14](week-14/README.md) | Dec 1 | S3 site on own domain via Cloudflare; security rules, Turnstile; CORS; Gmail from Python |
-| [15](week-15/README.md) | Dec 8 | Cloudflare DDNS + cron, Spot, Docker → ECR → ECS Express, Cloudflare Tunnel |
-| [16](week-16/README.md) | Dec 15 | Terraform: init/plan/apply/destroy, variables, data/output, VPC → EC2 web server |
+| – | Nov 3 | Test week: full demo (VPC, ASG, ALB, db) |
+| [9](week-09/README.md) | Nov 10 | Flask on EC2 behind a load balancer; IAM, AWS CLI, boto3 |
+| [10](week-10/README.md) | Nov 17 | LINE bot: Messaging API channel, echo bot with Flask, ngrok, Gemini bot, Lambda + layer + API Gateway, Elastic Beanstalk |
+| [11](week-11/README.md) | Nov 24 | Cloudflare Origin Certificate HTTPS on Apache; S3 (versioning, replication, lifecycle, static site, CLI) |
+| [12](week-12/README.md) | Dec 1 | S3 site on own domain via Cloudflare; security rules, Turnstile; CORS; Gmail from Python |
+| [13](week-13/README.md) | Dec 8 | Cloudflare DDNS + cron, Spot, Docker → ECR → ECS Express, Cloudflare Tunnel |
+| [14](week-14/README.md) | Dec 15 | Terraform: init/plan/apply/destroy, variables, data/output, VPC → EC2 web server |
 
 
 ## Weekly routine
