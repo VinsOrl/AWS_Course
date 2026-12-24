@@ -6,7 +6,7 @@ Weekly **course notes** (concepts first, then labs, then what went wrong) for th
 
 ## Weeks
 | Week | Date | Topic | 
-|---|---|---|---|
+|---|---|---|
 | [1](week-01/README.md) | Sep 8 | Cloud basics, first EC2 | 
 | [2](week-02/README.md) | Sep 15 | Billing alarms, SSH | 
 | [3](week-03/README.md) | Sep 22 | VPC, subnets, IGW, web server |
